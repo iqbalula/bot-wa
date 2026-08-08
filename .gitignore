@@ -1,0 +1,13 @@
+# Mengabaikan folder berat
+node_modules/
+sesi_keuangan_auth/
+temp_foto/
+
+# Mengabaikan database yang sering berubah
+keuangan.json
+jadwal.json
+backup_*.json
+
+# Mengabaikan file laporan dan log
+*.csv
+*.log
