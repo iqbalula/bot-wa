@@ -2,6 +2,7 @@
 node_modules/
 sesi_auth/
 temp_foto/
+sesi_keuangan_auth/
 
 # Mengabaikan database yang sering berubah
 keuangan.json
