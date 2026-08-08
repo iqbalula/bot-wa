@@ -1,6 +1,6 @@
 # Mengabaikan folder berat
 node_modules/
-sesi_keuangan_auth/
+sesi_auth/
 temp_foto/
 
 # Mengabaikan database yang sering berubah
