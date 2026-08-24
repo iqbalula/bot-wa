@@ -1,14 +1,22 @@
-# Mengabaikan folder berat
+# Dependensi
 node_modules/
+
+# Kunci API & Kredensial
+.env
+credentials.json
+
+# Sesi Login WhatsApp (Sangat Rahasia)
 sesi_auth/
-temp_foto/
 sesi_keuangan_auth/
 
-# Mengabaikan database yang sering berubah
-keuangan.json
-jadwal.json
-backup_*.json
-
-# Mengabaikan file laporan dan log
-*.csv
+# File Temporary & Cache
+temp_foto/
+temp_uji/
 *.log
+
+# Database Lokal & Cache Data
+buffer_chat.json
+cache_rekap.json
+daftar_grup.json
+jadwal.json
+keuangan.json

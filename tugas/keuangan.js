@@ -1,10 +1,8 @@
-// Mengimpor modul File System dan node-cron
+require('dotenv').config(); // 🟢 PERBAIKAN: Memanggil brankas rahasia
 const fs = require('fs');
 const cron = require('node-cron'); 
 
-// Menentukan jalur penyimpanan database keuangan berupa file JSON
 const dbPath = './keuangan.json';
-// Menyiapkan struktur data awal
 let db = { saldo: {}, mutasi: [] };
 
 if (fs.existsSync(dbPath)) {
@@ -20,9 +18,10 @@ const isCurrentMonth = (dateString) => {
 };
 
 const kategoriValid = ['anak', 'istri', 'suami', 'keluarga', 'tabungan'];
-const ID_GRUP = "120363428750836332@g.us"; 
 
-// 🟢 Menambahkan #tutupbuku ke daftar perintah yang sah
+// 🟢 PERBAIKAN KEAMANAN: Membaca ID dari brankas .env
+const ID_GRUP = process.env.ID_GRUP_KEUANGAN; 
+
 const validCommands = [
     '#masuk', '#keluar', '#pindah', '#rekapsaldo', 
     '#rekapmasuk', '#rekapkeluar', '#batal', '#ekspor', 
@@ -35,7 +34,6 @@ module.exports = {
     init(sock) {
         console.log("🔄 Sistem Auto-Ekspor Keuangan Bulanan Aktif...");
         
-        // Jadwal: Menit ke-10, Jam 00, Tanggal 1, Setiap Bulan
         cron.schedule('10 0 1 * *', async () => {
             console.log("📊 Menjalankan Auto-Ekspor & Reset Keuangan...");
             
@@ -45,7 +43,6 @@ module.exports = {
             }
 
             try {
-                // 1. Membuat data CSV
                 let csv = "ID,Tanggal,Jenis,Bank/Dari,Ke,Kategori,Nominal,Keterangan\n";
                 db.mutasi.forEach(m => {
                     let tgl = new Date(m.tanggal).toLocaleString('id-ID');
@@ -60,7 +57,6 @@ module.exports = {
                 let fileName = `./Rekap_Keluarga_${namaBulan.replace(/\s/g, '_')}.csv`;
                 fs.writeFileSync(fileName, csv); 
 
-                // 2. Mengirim file ke Grup
                 await sock.sendMessage(ID_GRUP, { 
                     document: fs.readFileSync(fileName), 
                     mimetype: 'text/csv', 
@@ -68,10 +64,8 @@ module.exports = {
                     caption: `📁 *LAPORAN KEUANGAN BULANAN OTOMATIS*\n\nBerikut rekap bulan *${namaBulan}*.\n\n⚠️ _Data transaksi telah dihapus, namun Saldo bank tetap tersimpan untuk bulan baru._`
                 });
 
-                // 3. Menghapus file CSV
                 try { fs.unlinkSync(fileName); } catch(e) {}
 
-                // 4. Hapus mutasi saja, SALDO TETAP DISIMPAN
                 db.mutasi = []; 
                 saveDb();
                 
@@ -83,6 +77,7 @@ module.exports = {
     },
 
     async execute(sock, msg, text, from) {
+        // 🟢 BENTENG ISOLASI: Modul hanya merespons obrolan di dalam Grup Keuangan
         if (from !== ID_GRUP) return false;
 
         const parts = text.split('/').map(part => part ? part.trim() : '');
@@ -264,7 +259,6 @@ module.exports = {
                 return true;
             }
 
-            // 🟢 FITUR MANUAL: JIKA AUTO-EKSPOR GAGAL (KARENA TERMUX MATI)
             if (cmd === '#tutupbuku') {
                 if (db.mutasi.length === 0) {
                     await reply("❌ Belum ada data mutasi untuk diekspor.");
@@ -276,7 +270,6 @@ module.exports = {
                     return true;
                 }
 
-                // 1. Ekspor CSV
                 let csv = "ID,Tanggal,Jenis,Bank/Dari,Ke,Kategori,Nominal,Keterangan\n";
                 db.mutasi.forEach(m => {
                     let tgl = new Date(m.tanggal).toLocaleString('id-ID');
@@ -287,7 +280,6 @@ module.exports = {
                 let fileName = `./Rekap_Keluarga_Manual.csv`;
                 fs.writeFileSync(fileName, csv); 
                 
-                // 2. Kirim ke grup
                 await sock.sendMessage(from, { 
                     document: fs.readFileSync(fileName), 
                     mimetype: 'text/csv', 
@@ -296,7 +288,6 @@ module.exports = {
                 }, { quoted: msg });
                 try { fs.unlinkSync(fileName); } catch(e) {}
 
-                // 3. Reset Mutasi (Sapu Bersih)
                 db.mutasi = [];
                 saveDb();
                 
